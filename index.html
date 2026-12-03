@@ -1,329 +1,622 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Human Factors Study - Video Perception</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --accent: #38bdf8;
-      --text: #f8fafc;
-      --border: #334155;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 15px; }
-    
-    .container { width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-    h2 { font-size: 1.3rem; margin-bottom: 12px; color: var(--accent); }
-    p { font-size: 0.9rem; line-height: 1.5; margin-bottom: 16px; color: #cbd5e1; }
-    
-    .input-group { margin-bottom: 16px; }
-    label { display: block; font-size: 0.85rem; margin-bottom: 6px; font-weight: 600; }
-    input[type="text"], input[type="number"], select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: white; font-size: 1rem; }
-    
-    button { width: 100%; padding: 12px; background: var(--accent); color: #0f172a; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s; }
-    button:hover { filter: brightness(1.1); }
-    
-    /* Smartphone Feed Container */
-    #feed-screen { display: none; width: 100%; max-width: 360px; height: 80vh; max-height: 650px; background: #000; border-radius: 20px; overflow: hidden; position: relative; flex-direction: column; justify-content: center; align-items: center; border: 2px solid var(--border); }
-    video { width: 100%; height: 100%; object-fit: cover; }
-    
-    /* Animierter Dummy falls keine Videos hinterlegt sind */
-    #dummy-video { display: none; width: 100%; height: 100%; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; color: white; }
-    .dummy-progress { width: 80%; height: 6px; background: rgba(255,255,255,0.3); border-radius: 3px; margin-top: 20px; overflow: hidden; }
-    .dummy-bar { width: 0%; height: 100%; background: var(--accent); }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Studie: Kurzvideo-Feed</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --surface: #141418;
+    --surface-2: #1c1c22;
+    --ink: #f4f4f5;
+    --muted: #a1a1aa;
+    --accent: #fe2c55;
+    --accent-hover: #e62248;
+    --line: rgba(255, 255, 255, 0.1);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overscroll-behavior-y: contain;
+  }
+  body.feeding {
+    background: #000;
+    overflow: hidden;
+    height: 100dvh;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+  }
+  .shell {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+  }
+  .box {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px 20px 26px;
+  }
+  h1 {
+    font-size: 1.45rem;
+    line-height: 1.25;
+    margin: 0 0 12px;
+    letter-spacing: -0.015em;
+  }
+  p {
+    margin: 0 0 14px;
+    color: #d4d4d8;
+    max-width: 60ch;
+  }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+  label.f {
+    display: block;
+    margin: 18px 0 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+  input[type=text], input[type=number], select, textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    font: inherit;
+    color: var(--ink);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    appearance: none;
+  }
+  textarea { min-height: 92px; resize: vertical; }
+  .row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .row input { width: 92px; text-align: center; }
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    margin: 16px 0 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  .check input[type=checkbox] {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    margin: 2px 0 0;
+    accent-color: var(--accent);
+  }
+  .q {
+    margin: 20px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .q p {
+    margin: 0 0 10px;
+    color: var(--ink);
+    font-weight: 500;
+    font-size: 0.95rem;
+  }
+  .likert-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .scale {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .scale label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    user-select: none;
+  }
+  .scale input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .scale label:has(input:checked) {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .scale label:active { transform: scale(0.96); }
+  button.primary {
+    width: 100%;
+    min-height: 50px;
+    font: inherit;
+    font-weight: 700;
+    padding: 12px 20px;
+    margin-top: 22px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  button.primary:hover { background: var(--accent-hover); }
+  button.primary:active { transform: scale(0.985); }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid #25f4ee;
+    outline-offset: 2px;
+  }
+  .err {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(254, 44, 85, 0.14);
+    border: 1px solid rgba(254, 44, 85, 0.4);
+    color: #fecdd3;
+    font-size: 0.92rem;
+  }
 
-    /* Friction Overlay (Gruppe B) */
-    .overlay-friction {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.92);
-      display: none; flex-direction: column; justify-content: center; align-items: center; padding: 24px; text-align: center; z-index: 10;
+  /* ===== TikTok Feed ===== */
+  .stage {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .phone-wrap {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    max-width: 460px;
+    background: #000;
+    overflow: hidden;
+  }
+  @media (min-width: 640px) {
+    .phone-wrap {
+      height: min(94dvh, 840px);
+      aspect-ratio: 9 / 16;
+      width: auto;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
-    .overlay-friction button { width: auto; padding: 14px 24px; font-size: 1rem; }
-
-    /* Fragebogen */
-    .likert-item { margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-    .likert-scale { display: flex; justify-content: space-between; margin-top: 8px; }
-    .likert-scale label { font-size: 0.75rem; text-align: center; font-weight: normal; cursor: pointer; }
-    .likert-scale input { display: block; margin: 4px auto 0 auto; }
-    
-    .hidden { display: none !important; }
-    .badge { display: inline-block; padding: 3px 8px; background: #334155; border-radius: 4px; font-size: 0.75rem; color: #94a3b8; margin-bottom: 12px; }
-  </style>
+  }
+  #feed {
+    width: 100%;
+    height: 100%;
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+  #feed::-webkit-scrollbar { display: none; }
+  .item {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    background: #000;
+    overflow: hidden;
+  }
+  .frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #000;
+  }
+  .frame iframe, .slot {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+  .shield {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    touch-action: pan-y;
+  }
+  .scrim-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 96px;
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.55), transparent);
+  }
+  .scrim-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 120px;
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+  }
+  #counter {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    background: rgba(18, 18, 22, 0.76);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+  #counter b {
+    font-weight: 700;
+    margin-left: 4px;
+  }
+  #sound-btn {
+    position: absolute;
+    right: 14px;
+    bottom: max(22px, env(safe-area-inset-bottom));
+    z-index: 10;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(18, 18, 22, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+  #swipe-hint {
+    position: absolute;
+    left: 50%;
+    bottom: max(28px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 9;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.82rem;
+    font-weight: 500;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  }
+</style>
 </head>
 <body>
+<div id="app"></div>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+/* ============ EINSTELLUNGEN ============ */
+const CFG = {
+  URL: "https://script.google.com/macros/s/AKfycbwLgHbKMupz7M7koc4Vh6jUosSYhPnL_-nk2yh8Vxc_a57Cpcauh0SAoPZ4uGduWlvE/exec",   // /exec-URL der Apps-Script-Web-App
+  SESSION_SECONDS: 480,          // Feed-Dauer, für beide Gruppen gleich
+  COUNT_MS: 3000,                // Video zählt erst, wenn es >= 3 s im Fokus war
+  VIDEOS: [                      // YouTube-Shorts-IDs (nur der Teil nach /shorts/), mind. 40 Stück
+    "3kYy-3TJOGs",
+    "Oy9Nj6o5PJc",
+    "uEAI7r5OGto",
+    "AT3mfKPF5CY",
+    "Oy9Nj6o5PJc",
+    "uEAI7r5OGto",
+    "AT3mfKPF5CY",
+    "mw9cpVerHpo",
+    "mOwln44Vk9o",
+    "HFwY1IjO-IE",
+    "Uk91gY5efDo"
+  ]
+};
+/* Links: .../index.html?c=control   oder   .../index.html?c=counter
+   Ohne Parameter wird zufällig zugewiesen. */
 
-  <!-- 1. INSTRUCTIONS SCREEN -->
-  <div id="intro-screen" class="container">
-    <span class="badge">Human Factors Lab</span>
-    <h2>Video-Wahrnehmungsstudie</h2>
-    <p>Vielen Dank für deine Teilnahme! Du wirst dir gleich eine Reihe kurzer Videoclips ansehen. Bitte verfolge die Inhalte aufmerksam.</p>
-    <p><em>Wichtig: Bitte verwende während des Experiments keine Hilfsmittel wie Uhren oder Smartphones.</em></p>
-    
-    <div class="input-group">
-      <label for="pid">Teilnehmer-ID / Code:</label>
-      <input type="text" id="pid" placeholder="z. B. VP_01" required>
-    </div>
-    <div class="input-group">
-      <label for="age">Alter:</label>
-      <input type="number" id="age" min="16" max="99" placeholder="22">
-    </div>
-    <div class="input-group">
-      <label for="tiktok-freq">Wie oft nutzt du TikTok/Reels?</label>
-      <select id="tiktok-freq">
-        <option value="daily">Täglich (> 1 Std.)</option>
-        <option value="regular">Regelmäßig (< 1 Std./Tag)</option>
-        <option value="rarely">Selten</option>
-        <option value="never">Nie</option>
-      </select>
-    </div>
-    <button onclick="startExperiment()">Experiment starten ➔</button>
-  </div>
+const app = document.getElementById("app");
+const params = new URLSearchParams(location.search);
+const cond = ["control","counter"].includes(params.get("c")) ? params.get("c") : (Math.random() < .5 ? "control" : "counter");
+const S = { id: "P" + Math.random().toString(36).slice(2, 8).toUpperCase(), cond, pre:{}, post:{}, meta:{}, hidden:0 };
+const EV = []; let T0 = 0, sent = 0, feeding = false;
+const ev = (type, x) => { if (feeding) EV.push(Object.assign({ t: Date.now() - T0, type }, x)); };
+document.addEventListener("visibilitychange", () => { if (document.hidden) S.hidden++; ev(document.hidden ? "tab_hidden" : "tab_visible"); });
 
-  <!-- 2. SHORT-FORM FEED SCREEN -->
-  <div id="feed-screen">
-    <!-- Echter Video Player (wird genutzt wenn Videos hinterlegt sind) -->
-    <video id="video-player" playsinline muted style="display: none;"></video>
-    
-    <!-- Dummy Ersatz-Player (läuft automatisch, solange ihr keine Videos habt) -->
-    <div id="dummy-video">
-      <h3 id="dummy-title" style="font-size: 1.5rem; margin-bottom: 8px;">Video #1</h3>
-      <p id="dummy-desc" style="color: #94a3b8; font-size: 0.85rem;">[Demo-Inhalt läuft...]</p>
-      <div class="dummy-progress"><div id="dummy-bar" class="dummy-bar"></div></div>
-    </div>
-    
-    <!-- Friction Stopping Cue (erscheint nur in Gruppe B) -->
-    <div id="friction-overlay" class="overlay-friction">
-      <p style="font-size: 1.1rem; font-weight: bold; margin-bottom: 8px;">Video beendet.</p>
-      <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 20px;">Möchtest du weiterschauen?</p>
-      <button onclick="nextVideo()">Nächstes Video abspielen ➔</button>
-    </div>
-  </div>
+/* Sendet {code, cond, final, pre, post, meta, events}; events nur die seit dem letzten Senden neuen */
+function send(final) {
+  if (!CFG.URL || CFG.URL.indexOf("HIER_") === 0) return;
+  const start = sent, events = EV.slice(sent); sent = EV.length;
+  fetch(CFG.URL, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain" },
+    body: JSON.stringify({ code:S.id, cond:S.cond, final, pre:S.pre, post:S.post, meta:S.meta, events }) })
+    .catch(e => { console.error(e); sent = Math.min(sent, start); });
+}
 
-  <!-- 3. QUESTIONNAIRE SCREEN -->
-  <div id="questionnaire-screen" class="container hidden">
-    <h2>Abschlussbefragung</h2>
-    <p>Die Videophase ist vorbei. Bitte beantworte die Fragen spontan nach deinem persönlichen Eindruck:</p>
+const show = html => { app.innerHTML = `<div class="shell"><div class="box">${html}</div></div>`; window.scrollTo(0,0); };
+const formData = f => Object.fromEntries(new FormData(f).entries());
+const likert = (name, text) => `<div class="q"><p>${text}</p><div class="likert-labels"><span>stimme gar nicht zu</span><span>stimme voll zu</span></div><div class="scale">${
+  [1,2,3,4,5,6,7].map(i => `<label><input type="radio" name="${name}" value="${i}" required><span>${i}</span></label>`).join("")
+}</div></div>`;
 
-    <!-- ZEITSCHÄTZUNG -->
-    <div class="likert-item" style="border-top: 2px solid var(--accent); padding-top: 14px;">
-      <label style="color: var(--accent); font-size: 1rem;">1. Subjektive Zeitschätzung</label>
-      <p style="font-size: 0.85rem; margin-top: 4px;">Wie viele <strong>Minuten und Sekunden</strong> hast du deiner Schätzung nach gerade eben Videos geschaut?</p>
-      <div style="display: flex; gap: 10px; margin-top: 8px;">
-        <input type="number" id="est-min" placeholder="Minuten" min="0" max="60" style="flex: 1;" required>
-        <input type="number" id="est-sec" placeholder="Sekunden" min="0" max="59" style="flex: 1;" required>
-      </div>
-    </div>
+/* ============ Screens ============ */
+function intro() {
+  show(`<h1>Studie zur Nutzung von Kurzvideo-Feeds</h1>
+  <p>Du siehst gleich einen Videofeed im mobilen Hochformat und beantwortest davor und danach einige Fragen. Insgesamt dauert es etwa 15 Minuten.</p>
+  <p class="muted">Deine Daten werden anonym gespeichert. Du kannst jederzeit abbrechen, indem du das Fenster schließt.</p>
+  <form id="f">
+    <label class="check"><input type="checkbox" required><span>Ich bin mindestens 18 Jahre alt und nehme freiwillig teil.</span></label>
+    <button class="primary">Weiter</button>
+  </form>`);
+  const f = document.getElementById("f");
+  f.onsubmit = e => { e.preventDefault(); pre(); };
+}
 
-    <!-- SENSE OF AGENCY -->
-    <div class="likert-item">
-      <label>2. „Ich hatte die bewusste Kontrolle darüber, wann das nächste Video beginnt.“</label>
-      <div class="likert-scale" id="agency1"></div>
-    </div>
-    <div class="likert-item">
-      <label>3. „Das Interface hat mich dazu verleitet, gedankenlos weiterzuschauen.“ (rekodiert)</label>
-      <div class="likert-scale" id="agency2"></div>
-    </div>
-    <div class="likert-item">
-      <label>4. „Ich habe mich während des Schauens selbstbestimmt gefühlt.“</label>
-      <div class="likert-scale" id="agency3"></div>
-    </div>
+function pre() {
+  show(`<h1>Zuerst einige Fragen zu dir</h1>
+  <form id="f">
+  <label class="f">Alter</label><input type="number" name="age" min="18" max="99" inputmode="numeric" required>
+  <label class="f">Geschlecht</label><select name="gender" required><option value="">bitte wählen</option><option>weiblich</option><option>männlich</option><option>divers</option><option>keine Angabe</option></select>
+  <label class="f">Wie oft nutzt du TikTok, Instagram Reels oder YouTube Shorts?</label>
+  <select name="usage" required><option value="">bitte wählen</option><option value="0">nie</option><option value="1">seltener als wöchentlich</option><option value="2">mehrmals pro Woche</option><option value="3">täglich, unter 1 h</option><option value="4">täglich, 1 bis 2 h</option><option value="5">täglich, über 2 h</option></select>
+  ${likert("pre_agency","Ich habe beim Scrollen durch Kurzvideos normalerweise das Gefühl, selbst zu entscheiden, wann ich aufhöre.")}
+  <button class="primary">Weiter</button></form>`);
+  const f = document.getElementById("f");
+  f.onsubmit = e => { e.preventDefault(); S.pre = formData(f); send(false); instructions(); };
+}
 
-    <!-- FRUSTRATION -->
-    <div class="likert-item">
-      <label>5. „Wie anstrengend oder frustrierend fandest du die Bedienung des Feeds?“</label>
-      <div class="likert-scale" id="frustration"></div>
-    </div>
+function instructions() {
+  show(`<h1>Gleich geht es los</h1>
+  <p>Schau dir den Feed an, so wie du es zu Hause tun würdest. Wische nach oben oder unten (oder nutze Mausrad und Pfeiltasten), um zum nächsten Video zu wechseln.</p>
+  <p class="muted">Der Feed endet automatisch. Bitte schalte Benachrichtigungen aus und blende Uhren auf deinem Gerät aus. Ton an ist in Ordnung.</p>
+  <button class="primary" id="go">Feed starten</button>
+  <div id="err"></div>`);
+  document.getElementById("go").onclick = startFeed;
+}
 
-    <button onclick="submitData()">Daten speichern (CSV-Download)</button>
-  </div>
+/* ============ Feed (Identisches Autoplay & Swipe in beiden Bedingungen) ============ */
+function startFeed() {
+  if (!CFG.VIDEOS.length) {
+    document.getElementById("err").innerHTML = '<div class="err">Keine Video-IDs in CFG.VIDEOS eingetragen.</div>';
+    return;
+  }
+  if (!(window.YT && YT.Player)) return setTimeout(startFeed, 250);
 
-  <!-- 4. DEBRIEF SCREEN -->
-  <div id="debrief-screen" class="container hidden">
-    <h2>Vielen Dank!</h2>
-    <p>Deine Daten wurden erfolgreich erfasst und als CSV-Datei heruntergeladen.</p>
-    <p style="font-size: 0.85rem; color: #94a3b8;"><strong>Hintergrund:</strong> Diese Untersuchung erforscht den Einfluss von Interaktions-Friktion auf die Verzerrung der subjektiven Zeitwahrnehmung (Time Distortion) und das Gefühl von Handlungskontrolle (Agency).</p>
-  </div>
+  document.body.classList.add("feeding");
+  app.innerHTML = `<div class="stage"><div class="phone-wrap">
+    <div id="feed"></div>
+    <div class="scrim-top"></div>
+    <div class="scrim-bottom"></div>
+    ${cond === "counter" ? '<div id="counter" aria-live="polite">Videos gesehen:<b id="n">0</b></div>' : ""}
+    <button id="sound-btn" type="button" aria-label="Ton umschalten"></button>
+    <div id="swipe-hint">Nach oben wischen</div>
+  </div></div>`;
 
-  <script>
-    /* =========================================================
-       EINSTELLUNGEN FÜR EUER EXPERIMENT
-       ========================================================= */
-    // DAUER: Zum Testen steht hier jetzt 30 Sekunden!
-    // Für die echte Studie später einfach auf 420 (7 Minuten) ändern:
-    const EXPERIMENT_DURATION_SECONDS = 30; 
+  const feed = document.getElementById("feed");
+  const soundBtn = document.getElementById("sound-btn");
+  const swipeHint = document.getElementById("swipe-hint");
+  const players = {}, counted = new Set(), log = [];
+  let total = 0, cur = -1, curStart = 0, cTimer = null, muted = false, scrollTimer = null;
+  const t0 = Date.now(); T0 = t0; feeding = true; ev("feed_start");
 
-    // EIGENE VIDEOS HIER EINTRAGEN:
-    // Wenn dieses Array leer bleibt [], schaltet die App automatisch
-    // auf den Demo-Modus um! Sobald ihr Videos habt (z.B. ["vid1.mp4", "vid2.mp4"]),
-    // trägt ihr sie hier ein.
-    const myVideos = []; 
+  const updateSoundIcon = () => {
+    soundBtn.innerHTML = muted
+      ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'
+      : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+  };
+  updateSoundIcon();
 
-    /* =========================================================
-       LOGIK & DATENERFASSUNG
-       ========================================================= */
-    let condition = ""; 
-    let currentIdx = 0;
-    let startTime = null;
-    let actualElapsedSeconds = 0;
-    let timerInterval = null;
-    let dummyInterval = null;
+  soundBtn.onclick = () => {
+    muted = !muted;
+    Object.values(players).forEach(p => {
+      if (muted && p.mute) p.mute();
+      if (!muted && p.unMute) p.unMute();
+    });
+    if (players[cur] && players[cur].playVideo) players[cur].playVideo();
+    updateSoundIcon();
+  };
 
-    // Likert-Skalen (1 bis 7)
-    function renderLikert(containerId, name) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = "";
-      for (let i = 1; i <= 7; i++) {
-        container.innerHTML += `
-          <label>
-            ${i}
-            <input type="radio" name="${name}" value="${i}" ${i === 4 ? 'checked' : ''}>
-          </label>
-        `;
+  function playActive(p) {
+    if (!p || !p.playVideo) return;
+    if (muted && p.mute) p.mute();
+    else if (!muted && p.unMute) p.unMute();
+    p.playVideo();
+    // Fallback für mobile Browser, die Autoplay mit Ton blockieren: stumm starten
+    setTimeout(() => {
+      if (!feeding || !p.getPlayerState) return;
+      const st = p.getPlayerState();
+      if (st !== 1 && st !== 3 && !muted) {
+        muted = true;
+        updateSoundIcon();
+        if (p.mute) p.mute();
+        p.playVideo();
       }
-    }
-    renderLikert("agency1", "q_agency1");
-    renderLikert("agency2", "q_agency2");
-    renderLikert("agency3", "q_agency3");
-    renderLikert("frustration", "q_frustration");
+    }, 450);
+  }
 
-    function startExperiment() {
-      const pid = document.getElementById("pid").value.trim();
-      if (!pid) { alert("Bitte eine Teilnehmer-ID eingeben!"); return; }
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) setCurrent(+e.target.dataset.i); });
+  }, { root: feed, threshold: 0.6 });
 
-      // 50:50 Randomisierung: Gruppe A (Autoplay) vs. Gruppe B (Friction)
-      condition = Math.random() < 0.5 ? "A_Frictionless" : "B_Friction";
+  feed.addEventListener("scroll", () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      const h = feed.clientHeight || 1;
+      const idx = Math.round(feed.scrollTop / h);
+      if (idx >= 0 && idx < total && idx !== cur) setCurrent(idx);
+    }, 100);
+  }, { passive: true });
 
-      document.getElementById("intro-screen").classList.add("hidden");
-      const feed = document.getElementById("feed-screen");
-      feed.style.display = "flex";
+  function addRound() {
+    CFG.VIDEOS.forEach(id => {
+      const d = document.createElement("div");
+      d.className = "item"; d.dataset.i = total++; d.dataset.vid = id;
+      d.innerHTML = '<div class="frame"><div class="slot"></div><div class="shield"></div></div>';
+      feed.appendChild(d); io.observe(d);
+    });
+  }
 
-      startTime = Date.now();
-      playCurrentItem();
-
-      // Timer für das Gesamt-Experiment
-      timerInterval = setInterval(() => {
-        const elapsed = (Date.now() - startTime) / 1000;
-        if (elapsed >= EXPERIMENT_DURATION_SECONDS) {
-          endVideoPhase();
-        }
-      }, 300);
-    }
-
-    const videoPlayer = document.getElementById("video-player");
-    const dummyPlayer = document.getElementById("dummy-video");
-    const dummyBar = document.getElementById("dummy-bar");
-    const frictionOverlay = document.getElementById("friction-overlay");
-
-    const colors = ["#4f46e5", "#0891b2", "#059669", "#d97706", "#dc2626", "#7c3aed"];
-
-    function playCurrentItem() {
-      frictionOverlay.style.display = "none";
-
-      if (myVideos.length > 0) {
-        // Echte Videos abspielen
-        dummyPlayer.style.display = "none";
-        videoPlayer.style.display = "block";
-        videoPlayer.src = myVideos[currentIdx % myVideos.length];
-        videoPlayer.play().catch(e => console.log(e));
-      } else {
-        // DEMO-MODUS (Bunte Kacheln mit 6 Sekunden Dauer pro Video)
-        videoPlayer.style.display = "none";
-        dummyPlayer.style.display = "flex";
-        dummyPlayer.style.background = colors[currentIdx % colors.length];
-        document.getElementById("dummy-title").innerText = `Video #${currentIdx + 1}`;
-        
-        let progress = 0;
-        dummyBar.style.width = "0%";
-        clearInterval(dummyInterval);
-        
-        dummyInterval = setInterval(() => {
-          progress += 5; // 20 Schritte = ca. 5-6 Sekunden pro Video
-          dummyBar.style.width = progress + "%";
-          if (progress >= 100) {
-            clearInterval(dummyInterval);
-            onVideoFinished();
-          }
-        }, 250);
+  function ensure(i) {
+    if (i < 0 || i >= total || players[i]) return;
+    const it = feed.children[i], id = it.dataset.vid;
+    players[i] = new YT.Player(it.querySelector(".slot"), {
+      videoId: id, width: "100%", height: "100%",
+      playerVars: {
+        autoplay: cur === i ? 1 : 0,
+        mute: muted ? 1 : 0,
+        controls: 0, playsinline: 1, rel: 0, modestbranding: 1,
+        loop: 1, playlist: id, disablekb: 1, fs: 0, iv_load_policy: 3
+      },
+      events: {
+        onReady: e => { if (cur === i) playActive(e.target); },
+        onStateChange: e => { if (e.data === 0 && cur === i) e.target.playVideo(); }
       }
-    }
+    });
+  }
 
-    videoPlayer.onended = onVideoFinished;
+  function leave() {
+    if (cur < 0) return;
+    const vid = feed.children[cur].dataset.vid, dur = Date.now() - curStart;
+    log.push({ i: cur, v: vid, ms: dur });
+    ev("view", { i: cur, vid, dur });
+    clearTimeout(cTimer);
+  }
 
-    function onVideoFinished() {
-      currentIdx++;
-      if (condition === "A_Frictionless") {
-        // Gruppe A: Sofort weiter
-        playCurrentItem();
-      } else {
-        // Gruppe B: Stoppen und Button anzeigen
-        frictionOverlay.style.display = "flex";
+  function setCurrent(i) {
+    if (i === cur) return;
+    if (i > 0 && swipeHint) swipeHint.style.opacity = "0";
+    leave(); cur = i; curStart = Date.now();
+    ensure(i); ensure(i + 1); ensure(i - 1);
+    Object.keys(players).forEach(k => {
+      const p = players[k];
+      if (+k !== i && p.pauseVideo) p.pauseVideo();
+      if (Math.abs(k - i) > 2) {
+        p.destroy(); delete players[k];
+        feed.children[k].querySelector(".frame").insertAdjacentHTML("afterbegin", '<div class="slot"></div>');
       }
-    }
+    });
+    if (players[i]) playActive(players[i]);
+    cTimer = setTimeout(() => {
+      if (cur === i && !counted.has(i)) {
+        counted.add(i);
+        ev("count", { i, vid: feed.children[i].dataset.vid, n: counted.size });
+        const n = document.getElementById("n"); if (n) n.textContent = counted.size;
+      }
+    }, CFG.COUNT_MS);
+    if (i >= total - 3) addRound();
+  }
 
-    function nextVideo() {
-      playCurrentItem();
-    }
+  addRound();
+  setCurrent(0);
 
-    function endVideoPhase() {
-      clearInterval(timerInterval);
-      clearInterval(dummyInterval);
-      actualElapsedSeconds = ((Date.now() - startTime) / 1000).toFixed(2);
-      
-      videoPlayer.pause();
-      document.getElementById("feed-screen").style.display = "none";
-      document.getElementById("questionnaire-screen").classList.remove("hidden");
-    }
+  const onKey = e => {
+    if (!feeding) return;
+    const h = feed.clientHeight;
+    if (e.key === "ArrowDown") { e.preventDefault(); feed.scrollBy({ top: h, behavior: "smooth" }); }
+    if (e.key === "ArrowUp") { e.preventDefault(); feed.scrollBy({ top: -h, behavior: "smooth" }); }
+  };
+  document.addEventListener("keydown", onKey);
 
-    function submitData() {
-      const min = parseInt(document.getElementById("est-min").value);
-      const sec = parseInt(document.getElementById("est-sec").value) || 0;
+  const timer = setInterval(() => {
+    if (Date.now() - t0 < CFG.SESSION_SECONDS * 1000) return;
+    clearInterval(timer); clearTimeout(scrollTimer);
+    document.removeEventListener("keydown", onKey);
+    leave();
+    Object.values(players).forEach(p => p.destroy && p.destroy());
+    ev("feed_end"); feeding = false;
+    S.meta = { actual_s: (Date.now() - t0) / 1000, counted_videos: counted.size, visited_videos: log.length,
+               hidden_tab: S.hidden, count_ms: CFG.COUNT_MS, session_s: CFG.SESSION_SECONDS, ua: navigator.userAgent };
+    send(false);
+    document.body.classList.remove("feeding");
+    post();
+  }, 250);
+}
 
-      if (isNaN(min)) { alert("Bitte gib eine Zeitschätzung in Minuten ein!"); return; }
+/* ============ Nachher-Fragen ============ */
+function post() {
+  show(`<h1>Fragen zum Feed</h1>
+  <form id="f">
+  <label class="f">Wie lange hast du den Feed ungefähr angesehen?</label>
+  <div class="row"><input type="number" name="est_min" min="0" max="120" inputmode="numeric" required> <span>Minuten</span> <input type="number" name="est_sec" min="0" max="59" value="0" inputmode="numeric" required> <span>Sekunden</span></div>
+  <label class="f">Wie viele Videos hast du ungefähr gesehen?</label><input type="number" name="est_videos" min="0" max="999" inputmode="numeric" required>
+  ${likert("agency1","Ich hatte das Gefühl, selbst zu bestimmen, was ich als Nächstes sehe.")}
+  ${likert("agency2","Ich hätte jederzeit aufhören können, wenn ich gewollt hätte.")}
+  ${likert("agency3","Ich hatte die Kontrolle darüber, wie viel ich gesehen habe.")}
+  ${likert("agency4","Ich habe bewusst entschieden, weiterzuscrollen.")}
+  ${likert("sat1","Die Oberfläche war angenehm zu benutzen.")}
+  ${likert("sat2","Ich würde diese Oberfläche gern wieder benutzen.")}
+  ${likert("frus1","Ich war während der Nutzung frustriert.")}
+  ${likert("frus2","Die Oberfläche hat mich gestört.")}
+  <label class="f">Ist dir etwas Besonderes an der Oberfläche aufgefallen? Wenn ja, was?</label><textarea name="noticed" rows="3"></textarea>
+  <label class="f">Hast du eine Anzeige mit der Anzahl gesehener Videos bemerkt?</label>
+  <select name="saw_counter" required><option value="">bitte wählen</option><option>ja</option><option>nein</option><option>unsicher</option></select>
+  <label class="f">Sonstige Anmerkungen (optional)</label><textarea name="comment" rows="3"></textarea>
+  <button class="primary">Abschicken</button></form>`);
+  const f = document.getElementById("f");
+  f.onsubmit = e => { e.preventDefault(); S.post = formData(f); submit(); };
+}
 
-      const estimatedTotalSeconds = (min * 60) + sec;
-      const ter = (estimatedTotalSeconds / actualElapsedSeconds).toFixed(3);
+/* ============ Speichern ============ */
+function submit() {
+  const p = S.post, est = (+p.est_min) * 60 + (+p.est_sec), a = S.meta.actual_s;
+  const mean = (...k) => k.reduce((t, x) => t + (+p[x]), 0) / k.length;
+  Object.assign(p, {
+    est_s: est, diff_s: est - a, ratio: est / a,
+    agency: mean("agency1","agency2","agency3","agency4"),
+    satisfaction: mean("sat1","sat2"), frustration: mean("frus1","frus2")
+  });
+  send(true);
+  const blob = URL.createObjectURL(new Blob([JSON.stringify({ code:S.id, cond:S.cond, pre:S.pre, post:S.post, meta:S.meta, events:EV }, null, 2)], { type:"application/json" }));
+  show(`<h1>Danke für deine Teilnahme!</h1><p>Deine Antworten wurden gespeichert. Du kannst das Fenster jetzt schließen.</p>
+  <p>Dein anonymer Code: <b>${S.id}</b></p>
+  <p class="muted">Nur falls die Forschenden es verlangen: <a href="${blob}" download="daten_${S.id}.json" style="color:#fff">Backup herunterladen</a></p>`);
+}
 
-      const agency1 = document.querySelector('input[name="q_agency1"]:checked').value;
-      const agency2 = document.querySelector('input[name="q_agency2"]:checked').value;
-      const agency3 = document.querySelector('input[name="q_agency3"]:checked').value;
-      const frustration = document.querySelector('input[name="q_frustration"]:checked').value;
-
-      const row = {
-        participant_id: document.getElementById("pid").value,
-        age: document.getElementById("age").value || "NA",
-        tiktok_frequency: document.getElementById("tiktok-freq").value,
-        condition: condition,
-        actual_duration_sec: actualElapsedSeconds,
-        estimated_duration_sec: estimatedTotalSeconds,
-        time_estimation_ratio_TER: ter,
-        agency_score_1: agency1,
-        agency_score_2_recoded: 8 - parseInt(agency2),
-        agency_score_3: agency3,
-        frustration_score: frustration,
-        timestamp: new Date().toISOString()
-      };
-
-      downloadCSV(row);
-
-      document.getElementById("questionnaire-screen").classList.add("hidden");
-      document.getElementById("debrief-screen").classList.remove("hidden");
-    }
-
-    function downloadCSV(dataObj) {
-      const headers = Object.keys(dataObj).join(",");
-      const values = Object.values(dataObj).join(",");
-      const csvContent = "data:text/csv;charset=utf-8," + headers + "\n" + values + "\n";
-      
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
-      link.setAttribute("download", `data_${dataObj.participant_id}_${dataObj.condition}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-  </script>
+intro();
+</script>
 </body>
 </html>
